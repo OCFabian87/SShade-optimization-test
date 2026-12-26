@@ -339,11 +339,34 @@ class ShadeViewModel(
         viewModelScope.launch { settings.unhideChannel("$pkg/$channelId") }
     }
 
-    /** Opens the Xiaomi / HyperOS screen recorder. */
+    /**
+     * Starts the Xiaomi / HyperOS screen recorder by clicking its system quick-settings tile
+     * through Shizuku. Its activities are not exported, so they can't be started directly.
+     */
     fun openScreenRecorder() {
         close()
-        if (!com.supershade.util.PendingIntents.openApp(context, "com.miui.screenrecorder")) {
-            android.widget.Toast.makeText(context, "Xiaomi screen recorder could not be opened", android.widget.Toast.LENGTH_LONG).show()
+        viewModelScope.launch {
+            val pkg = "com.miui.screenrecorder"
+            fun toast(text: String) =
+                android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
+
+            if (!governor.canRunPrivileged) {
+                toast("Screen recorder: Shizuku is not running")
+                return@launch
+            }
+            val tile = governor.runShellOutput(
+                "cmd", "package", "query-services", "--components",
+                "-a", "android.service.quicksettings.action.QS_TILE", "-p", pkg,
+            ).lineSequence().map { it.trim() }.firstOrNull { it.startsWith("$pkg/") }
+            if (tile == null) {
+                toast("Screen recorder: no system tile found")
+                return@launch
+            }
+            governor.runShell("cmd", "statusbar", "add-tile", tile)
+            kotlinx.coroutines.delay(500L)
+            if (!governor.runShell("cmd", "statusbar", "click-tile", tile)) {
+                toast("Screen recorder: tile click was refused")
+            }
         }
     }
 
