@@ -435,6 +435,10 @@ fun ShadeRoot(
                                                                     down.position.y <= (size.height - bottomHomeZonePx) &&
                                                                     (hasNotifications || (isTogether && !isQsExpanded))
 
+                                    // Lock the gesture direction once, so sideways page swipes never dismiss
+                                    var directionLocked = false
+                                    var isSideSwipe = false
+
                                     while (true) {
                                         val event = awaitPointerEvent()
                                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
@@ -444,6 +448,11 @@ fun ShadeRoot(
                                         val dy = change.position.y - down.position.y
                                         val deltaY = change.position.y - lastY
                                         lastY = change.position.y
+
+                                        if (!directionLocked && kotlin.math.hypot(dx, dy) > 10f * px) {
+                                            directionLocked = true
+                                            isSideSwipe = kotlin.math.abs(dx) > kotlin.math.abs(dy) * 0.7f
+                                        }
 
                                         // Side edge inward swipe (AOSP / One UI predictive back navigation)
                                         // Strictly requires dominant horizontal swipe to prevent accidental trigger while scrolling
@@ -469,7 +478,7 @@ fun ShadeRoot(
 
                                         // Vertical dismiss drag tracking:
                                         // Active when touch started in bottom home zone, header zone, or empty state
-                                        if (!isTouchOverScrollableFeed) {
+                                        if (!isTouchOverScrollableFeed && directionLocked && !isSideSwipe) {
                                             val isDominantVertical = isTouchInHomeBarZone || kotlin.math.abs(dy) > kotlin.math.abs(dx) * slopeMin
                                             if (isDominantVertical && (dy < -4f || dy > 4f || dragOffset.value != 0f)) {
                                                 totalDy = dy
