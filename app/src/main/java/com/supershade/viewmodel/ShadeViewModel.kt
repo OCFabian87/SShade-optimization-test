@@ -339,6 +339,14 @@ class ShadeViewModel(
         viewModelScope.launch { settings.unhideChannel("$pkg/$channelId") }
     }
 
+    /** Opens the Xiaomi / HyperOS screen recorder. */
+    fun openScreenRecorder() {
+        close()
+        if (!com.supershade.util.PendingIntents.openApp(context, "com.miui.screenrecorder")) {
+            android.widget.Toast.makeText(context, "Xiaomi screen recorder could not be opened", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
     fun toggleTile(tile: TileDefinition) {
         viewModelScope.launch { tileToggler.toggle(tile) }
     }
