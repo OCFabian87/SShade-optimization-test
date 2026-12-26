@@ -1,5 +1,8 @@
 package com.supershade.ui.shade
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import android.media.MediaRouter2
+import android.content.Context
 import android.content.Intent
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -192,6 +195,32 @@ fun AudioEqualizerVisualizer(
  * Theme-aware audio output device chip.
  * Routes to system media output selector panel or sound settings.
  */
+/** Lets the output chip close the shade, which would otherwise cover the system panel. */
+val LocalCloseShade = staticCompositionLocalOf<() -> Unit> { {} }
+
+private fun openOutputPicker(context: Context, packageName: String) {
+    fun start(intent: Intent): Boolean = try {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (_: Exception) {
+        false
+    }
+
+    val manufacturer = Build.MANUFACTURER.lowercase()
+    val opened = if (manufacturer.contains("xiaomi")) {
+        // The stock Android output panel fails on HyperOS, so use Xiaomi's MiPlay panel.
+        start(Intent().setClassName("miui.systemui.plugin", "miui.systemui.miplay.MiPlayDetailActivity")) ||
+            (Build.VERSION.SDK_INT >= 34 &&
+                runCatching { MediaRouter2.getInstance(context).showSystemOutputSwitcher() }.getOrDefault(false))
+    } else {
+        start(
+            Intent("com.android.settings.panel.action.MEDIA_OUTPUT")
+                .putExtra("com.android.settings.panel.extra.PACKAGE_NAME", packageName)
+        )
+    }
+    if (!opened) start(Intent(Settings.ACTION_SOUND_SETTINGS))
+}
+
 @Composable
 fun AudioOutputChip(
     packageName: String,
@@ -253,22 +282,12 @@ fun AudioOutputChip(
         else -> Color.White.copy(alpha = 0.15f)
     }
 
+    val closeShade = LocalCloseShade.current
     Surface(
         onClick = {
             haptics.sheetDetent()
-            try {
-                val intent = Intent("com.android.settings.panel.action.MEDIA_OUTPUT").apply {
-                    putExtra("com.android.settings.panel.extra.PACKAGE_NAME", packageName)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                context.startActivity(intent)
-            } catch (_: Exception) {
-                try {
-                    context.startActivity(Intent(Settings.ACTION_SOUND_SETTINGS).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    })
-                } catch (_: Exception) {}
-            }
+            closeShade()
+            openOutputPicker(context, packageName)
         },
         shape = chipShape,
         color = chipBg,

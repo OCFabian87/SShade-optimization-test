@@ -697,15 +697,21 @@ fun ShadeRoot(
                                     )
 
                                     state.media?.let { media ->
-                                        PixelMediaCard(
-                                                media = media,
-                                                onPlayPause = { viewModel.mediaPlayPause() },
-                                                onSkipNext = { viewModel.mediaSkipNext() },
-                                                onSkipPrevious = { viewModel.mediaSkipPrevious() },
-                                                onSeek = { viewModel.mediaSeek(it) },
-                                                mediaCollapsed = mediaCollapsed,
-                                                onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
-                                            )
+                                        CompositionLocalProvider(LocalCloseShade provides { viewModel.close() }) {
+                                            PixelMediaCard(
+                                                    modifier = Modifier.clickable(
+                                                        interactionSource = remember { MutableInteractionSource() },
+                                                        indication = null,
+                                                    ) { viewModel.openMediaApp() },
+                                                    media = media,
+                                                    onPlayPause = { viewModel.mediaPlayPause() },
+                                                    onSkipNext = { viewModel.mediaSkipNext() },
+                                                    onSkipPrevious = { viewModel.mediaSkipPrevious() },
+                                                    onSeek = { viewModel.mediaSeek(it) },
+                                                    mediaCollapsed = mediaCollapsed,
+                                                    onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
+                                                )
+                                        }
                                     }
                                 } else {
                                     // ── One UI Layout in Together Mode ──
@@ -803,15 +809,21 @@ fun ShadeRoot(
 
                                     // Media card
                                     state.media?.let { media ->
-                                        MediaCard(
-                                                media = media,
-                                                onPlayPause = { viewModel.mediaPlayPause() },
-                                                onSkipNext = { viewModel.mediaSkipNext() },
-                                                onSkipPrevious = { viewModel.mediaSkipPrevious() },
-                                                onSeek = { viewModel.mediaSeek(it) },
-                                                mediaCollapsed = mediaCollapsed,
-                                                onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
-                                            )
+                                        CompositionLocalProvider(LocalCloseShade provides { viewModel.close() }) {
+                                            MediaCard(
+                                                    modifier = Modifier.clickable(
+                                                        interactionSource = remember { MutableInteractionSource() },
+                                                        indication = null,
+                                                    ) { viewModel.openMediaApp() },
+                                                    media = media,
+                                                    onPlayPause = { viewModel.mediaPlayPause() },
+                                                    onSkipNext = { viewModel.mediaSkipNext() },
+                                                    onSkipPrevious = { viewModel.mediaSkipPrevious() },
+                                                    onSeek = { viewModel.mediaSeek(it) },
+                                                    mediaCollapsed = mediaCollapsed,
+                                                    onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
+                                                )
+                                        }
                                     }
                                 }
 
@@ -975,15 +987,21 @@ fun ShadeRoot(
                                         )
 
                                         state.media?.let { media ->
-                                            PixelMediaCard(
-                                                media = media,
-                                                onPlayPause = { viewModel.mediaPlayPause() },
-                                                onSkipNext = { viewModel.mediaSkipNext() },
-                                                onSkipPrevious = { viewModel.mediaSkipPrevious() },
-                                                onSeek = { viewModel.mediaSeek(it) },
-                                                mediaCollapsed = mediaCollapsed,
-                                                onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
-                                            )
+                                            CompositionLocalProvider(LocalCloseShade provides { viewModel.close() }) {
+                                                PixelMediaCard(
+                                                    modifier = Modifier.clickable(
+                                                        interactionSource = remember { MutableInteractionSource() },
+                                                        indication = null,
+                                                    ) { viewModel.openMediaApp() },
+                                                    media = media,
+                                                    onPlayPause = { viewModel.mediaPlayPause() },
+                                                    onSkipNext = { viewModel.mediaSkipNext() },
+                                                    onSkipPrevious = { viewModel.mediaSkipPrevious() },
+                                                    onSeek = { viewModel.mediaSeek(it) },
+                                                    mediaCollapsed = mediaCollapsed,
+                                                    onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
+                                                )
+                                            }
                                         }
                                     } else {
                                         QuickSettingsGrid(
@@ -1049,15 +1067,21 @@ fun ShadeRoot(
 
                                         // Media playback card (if active)
                                         state.media?.let { media ->
-                                            MediaCard(
-                                                media = media,
-                                                onPlayPause = { viewModel.mediaPlayPause() },
-                                                onSkipNext = { viewModel.mediaSkipNext() },
-                                                onSkipPrevious = { viewModel.mediaSkipPrevious() },
-                                                onSeek = { viewModel.mediaSeek(it) },
-                                                mediaCollapsed = mediaCollapsed,
-                                                onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
-                                            )
+                                            CompositionLocalProvider(LocalCloseShade provides { viewModel.close() }) {
+                                                MediaCard(
+                                                    modifier = Modifier.clickable(
+                                                        interactionSource = remember { MutableInteractionSource() },
+                                                        indication = null,
+                                                    ) { viewModel.openMediaApp() },
+                                                    media = media,
+                                                    onPlayPause = { viewModel.mediaPlayPause() },
+                                                    onSkipNext = { viewModel.mediaSkipNext() },
+                                                    onSkipPrevious = { viewModel.mediaSkipPrevious() },
+                                                    onSeek = { viewModel.mediaSeek(it) },
+                                                    mediaCollapsed = mediaCollapsed,
+                                                    onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
+                                                )
+                                            }
                                         }
                                     }
                                 }
