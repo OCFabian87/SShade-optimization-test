@@ -281,6 +281,12 @@ class NotificationRepository(
         _notifications.update { current -> current.filter { it.key != key } }
     }
 
+    /** Clears an opened notification without counting it as a user dismissal. */
+    fun removeAfterLaunch(key: String) {
+        canceller?.invoke(key)
+        onNotificationRemoved(key, android.service.notification.NotificationListenerService.REASON_CANCEL)
+    }
+
     fun cancelAndRemove(key: String) {
         val target = _notifications.value.find { it.key == key }
         if (target != null) {
