@@ -3,7 +3,6 @@ package com.supershade.ui.shade
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.net.TrafficStats
 import android.os.BatteryManager
 import android.provider.AlarmClock
 import android.provider.Settings
@@ -93,12 +92,6 @@ private fun formatAMPM(): String =
 
 private fun formatDate(): String =
     SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(Date())
-
-private fun formatNetSpeed(bytesPerSec: Long): String = when {
-    bytesPerSec < 1_024L              -> "${bytesPerSec} B/s"
-    bytesPerSec < 1_048_576L          -> "${bytesPerSec / 1_024} KB/s"
-    else                              -> "%.1f MB/s".format(bytesPerSec / 1_048_576.0)
-}
 
 private fun launchClock(context: Context) {
     val intents = listOf(
@@ -401,23 +394,6 @@ fun StatusBarRow(
     }
     val isCharging = statusBar.isCharging
 
-    // Network speed: computed from TrafficStats delta every second.
-    var netDown by remember { mutableStateOf("") }
-    var netUp   by remember { mutableStateOf("") }
-
-    LaunchedEffect(Unit) {
-        var lastRx = TrafficStats.getTotalRxBytes()
-        var lastTx = TrafficStats.getTotalTxBytes()
-        while (true) {
-            delay(1_000L)
-            val rx = TrafficStats.getTotalRxBytes()
-            val tx = TrafficStats.getTotalTxBytes()
-            netDown = if (rx > 0 && lastRx > 0 && rx > lastRx) formatNetSpeed(rx - lastRx) else ""
-            netUp   = if (tx > 0 && lastTx > 0 && tx > lastTx) formatNetSpeed(tx - lastTx) else ""
-            lastRx = rx; lastTx = tx
-        }
-    }
-
     LaunchedEffect(Unit) {
         while (true) {
             val now = System.currentTimeMillis()
@@ -538,34 +514,6 @@ fun StatusBarRow(
                     }
                     .padding(vertical = 2.dp),
             )
-            val netContent = when (shadeTheme) {
-                is ShadeTheme.Cyberpunk -> {
-                    val rx = if (netDown.isNotEmpty()) "RX:$netDown" else ""
-                    val tx = if (netUp.isNotEmpty()) "TX:$netUp" else ""
-                    listOf(rx, tx).filter { it.isNotEmpty() }.joinToString(" ")
-                }
-                is ShadeTheme.Nothing -> {
-                    val d = if (netDown.isNotEmpty()) "D:$netDown" else ""
-                    val u = if (netUp.isNotEmpty()) "U:$netUp" else ""
-                    listOf(d, u).filter { it.isNotEmpty() }.joinToString(" • ")
-                }
-                else -> {
-                    val d = if (netDown.isNotEmpty()) "↓ $netDown" else ""
-                    val u = if (netUp.isNotEmpty()) "↑ $netUp" else ""
-                    listOf(d, u).filter { it.isNotEmpty() }.joinToString("  ")
-                }
-            }
-            if (netContent.isNotEmpty()) {
-                Text(
-                    text = if (shadeTheme is ShadeTheme.Cyberpunk) "[NET // $netContent]" else if (shadeTheme is ShadeTheme.Nothing) "NET • $netContent" else netContent,
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontFamily = if (shadeTheme is ShadeTheme.Cyberpunk) FontFamily.Monospace else null,
-                        letterSpacing = if (shadeTheme is ShadeTheme.Nothing) 0.8.sp else 0.sp,
-                        fontSize = if (shadeTheme is ShadeTheme.Cyberpunk) 10.sp else 11.sp,
-                    ),
-                    color = if (shadeTheme is ShadeTheme.Cyberpunk) Color(0xFF00F0FF).copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                )
-            }
         }
 
         // Center space: double-tap to lock screen without interfering with buttons
