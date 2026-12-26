@@ -67,7 +67,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.pow
 import kotlin.math.roundToInt
+
+private const val BRIGHTNESS_CURVE = 2.2f
 
 @Composable
 fun BrightnessSlider(
@@ -134,7 +137,8 @@ fun BrightnessSlider(
         }
     }
 
-    val fraction = ((localValue - 1f) / 254f).coerceIn(0f, 1f)
+    // Curved scale: the lower part of the slider changes brightness in much finer steps.
+    val fraction = ((localValue - 1f) / 254f).coerceIn(0f, 1f).pow(1f / BRIGHTNESS_CURVE)
     val animatedProgressFraction by animateFloatAsState(
         targetValue = fraction,
         animationSpec = if (isDragging) spring(stiffness = Spring.StiffnessHigh) else spring(dampingRatio = 0.82f, stiffness = 450f),
@@ -184,7 +188,7 @@ fun BrightnessSlider(
         }
 
         val clamped = newFraction.coerceIn(0f, 1f)
-        val newInt = (1f + clamped * 254f).roundToInt().coerceIn(1, 255)
+        val newInt = (1f + clamped.pow(BRIGHTNESS_CURVE) * 254f).roundToInt().coerceIn(1, 255)
         if (newInt / 16 != localValue.roundToInt() / 16) {
             haptics.sliderTick()
         }

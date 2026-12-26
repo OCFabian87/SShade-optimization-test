@@ -227,6 +227,10 @@ fun ShadeRoot(
                 haptics.sheetDetent()
                 viewModel.takeScreenshot()
             }
+            "screenrecord", "screen_record" -> {
+                haptics.sheetDetent()
+                viewModel.openScreenRecorder()
+            }
             else -> viewModel.toggleTile(tile)
         }
     }
