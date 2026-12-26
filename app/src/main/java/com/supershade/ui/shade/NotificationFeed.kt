@@ -742,19 +742,9 @@ fun NotificationFeed(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 4.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val countText = if (searchQuery.isNotBlank()) {
-                        "${filteredNotifications.size} of ${notifications.size} notification${if (notifications.size != 1) "s" else ""}"
-                    } else {
-                        "${notifications.size} notification${if (notifications.size != 1) "s" else ""}"
-                    }
-                    Text(
-                        text = countText,
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -949,19 +939,9 @@ fun TogetherNotificationFeed(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 18.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val countText = if (searchQuery.isNotBlank()) {
-                    "${filteredNotifications.size} of ${notifications.size} notification${if (notifications.size != 1) "s" else ""}"
-                } else {
-                    "${notifications.size} notification${if (notifications.size != 1) "s" else ""}"
-                }
-                Text(
-                    text = countText,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
