@@ -878,31 +878,6 @@ fun ShadeRoot(
                             ) {
                                 if (page == 0) {
                                     Column(modifier = Modifier.fillMaxSize()) {
-                                        // Media playback card (if active)
-                                    state.media?.let { media ->
-                                        if (state.theme == ShadeTheme.Pixel) {
-                                            PixelMediaCard(
-                                                media = media,
-                                                onPlayPause = { viewModel.mediaPlayPause() },
-                                                onSkipNext = { viewModel.mediaSkipNext() },
-                                                onSkipPrevious = { viewModel.mediaSkipPrevious() },
-                                                onSeek = { viewModel.mediaSeek(it) },
-                                                mediaCollapsed = mediaCollapsed,
-                                                onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
-                                            )
-                                        } else {
-                                            MediaCard(
-                                                media = media,
-                                                onPlayPause = { viewModel.mediaPlayPause() },
-                                                onSkipNext = { viewModel.mediaSkipNext() },
-                                                onSkipPrevious = { viewModel.mediaSkipPrevious() },
-                                                onSeek = { viewModel.mediaSeek(it) },
-                                                mediaCollapsed = mediaCollapsed,
-                                                onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
-                                            )
-                                        }
-                                    }
-
                                     // Notification category bar
                                     val showCategoriesSplit = state.showCategoryBar &&
                                         state.classificationMode != com.supershade.settings.ClassificationMode.UNIFIED &&
