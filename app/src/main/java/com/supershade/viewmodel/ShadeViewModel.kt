@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class ShadeViewModel(
@@ -340,32 +341,29 @@ class ShadeViewModel(
     }
 
     /**
-     * Starts the Xiaomi / HyperOS screen recorder by clicking its system quick-settings tile
-     * through Shizuku. Its activities are not exported, so they can't be started directly.
+     * The Xiaomi screen recorder can only be started from the system control center,
+     * so open that one and pause SuperShade's interception while the user taps the tile.
      */
     fun openScreenRecorder() {
         close()
         viewModelScope.launch {
-            val pkg = "com.miui.screenrecorder"
             fun toast(text: String) =
                 android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
 
             if (!governor.canRunPrivileged) {
-                toast("Screen recorder: Shizuku is not running")
+                toast("Screen recorder: Shizuku is not authorized")
                 return@launch
             }
-            val tile = governor.runShellOutput(
-                "cmd", "package", "query-services", "--components",
-                "-a", "android.service.quicksettings.action.QS_TILE", "-p", pkg,
-            ).lineSequence().map { it.trim() }.firstOrNull { it.startsWith("$pkg/") }
-            if (tile == null) {
-                toast("Screen recorder: no system tile found")
-                return@launch
-            }
-            governor.runShell("cmd", "statusbar", "add-tile", tile)
+            val pauseMs = 15_000L
+            com.supershade.service.SuperShadeAccessibilityService.interceptPausedUntil =
+                android.os.SystemClock.elapsedRealtime() + pauseMs
+            governor.enableExpansion()
             kotlinx.coroutines.delay(500L)
-            if (!governor.runShell("cmd", "statusbar", "click-tile", tile)) {
-                toast("Screen recorder: tile click was refused")
+            if (!governor.expandSettings()) toast("Screen recorder: could not open the system control center")
+            // Block the system panel again afterwards, if that setting is on.
+            kotlinx.coroutines.delay(pauseMs)
+            if (settings.isActive.first() && settings.blockSystemShade.first()) {
+                governor.disableExpansion()
             }
         }
     }
