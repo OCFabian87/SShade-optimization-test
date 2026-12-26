@@ -771,6 +771,13 @@ class ShadeViewModel(
         }
     }
 
+    /** Tap on the media card: open the playing app and close the shade. */
+    fun openMediaApp() {
+        val media = state.value.media ?: return
+        val opened = com.supershade.util.PendingIntents.openNotification(context, media.openIntent, media.packageName)
+        if (opened) close()
+    }
+
     fun launchNotification(notification: com.supershade.domain.notification.model.ShadeNotification) {
         notificationRepo.recordLaunch(notification)
         val opened = com.supershade.util.PendingIntents.openNotification(context, notification.contentIntent, notification.packageName)
