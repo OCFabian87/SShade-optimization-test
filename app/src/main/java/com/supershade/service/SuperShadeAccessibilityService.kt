@@ -125,7 +125,7 @@ class SuperShadeAccessibilityService : AccessibilityService() {
         windowManager = wm
 
         // Thin strip: only swipes starting at the very top edge are captured.
-        val statusBarHeightPx = (14 * resources.displayMetrics.density).toInt()
+        val statusBarHeightPx = (28 * resources.displayMetrics.density).toInt()
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
