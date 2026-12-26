@@ -744,7 +744,11 @@ class ShadeViewModel(
 
     fun launchNotification(notification: com.supershade.domain.notification.model.ShadeNotification) {
         notificationRepo.recordLaunch(notification)
-        com.supershade.util.PendingIntents.openNotification(context, notification.contentIntent, notification.packageName)
+        val opened = com.supershade.util.PendingIntents.openNotification(context, notification.contentIntent, notification.packageName)
+        // Remove the tapped notification, but keep ongoing and pinned ones.
+        if (opened && notification.isClearable && notification.key !in state.value.pinnedKeys) {
+            notificationRepo.removeAfterLaunch(notification.key)
+        }
         close()
     }
 
