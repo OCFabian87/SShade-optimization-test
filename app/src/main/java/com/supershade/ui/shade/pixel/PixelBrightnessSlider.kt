@@ -51,6 +51,7 @@ import com.supershade.ui.theme.M3ExpressiveMotion
 import com.supershade.ui.theme.M3ExpressiveShapes
 import com.supershade.ui.theme.getCardBorder
 import com.supershade.ui.theme.rememberMorphShape
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
@@ -65,7 +66,8 @@ fun PixelBrightnessSlider(
 ) {
     val context = LocalContext.current
     val haptics = LocalSuperHaptics.current ?: remember(context) { SuperHaptics(context) }
-    val fraction = (brightness / 255f).coerceIn(0f, 1f)
+    // Curved scale: finer steps in the lower range.
+    val fraction = (brightness / 255f).coerceIn(0f, 1f).pow(1f / 2.2f)
 
     var isDragging by remember { mutableStateOf(false) }
     var dragFraction by remember { mutableFloatStateOf(fraction) }
@@ -131,7 +133,7 @@ fun PixelBrightnessSlider(
                     haptics.sliderTick()
                     val newFrac = (down.position.x / size.width.toFloat()).coerceIn(0f, 1f)
                     dragFraction = newFrac
-                    onBrightnessChange((newFrac * 255).roundToInt())
+                    onBrightnessChange((newFrac.pow(2.2f) * 255).roundToInt())
 
                     var lastStep = (newFrac * 12).toInt()
                     var hitMinBoundary = false
@@ -167,7 +169,7 @@ fun PixelBrightnessSlider(
                             lastStep = currentStep
                         }
 
-                        onBrightnessChange((movedFrac * 255).roundToInt())
+                        onBrightnessChange((movedFrac.pow(2.2f) * 255).roundToInt())
                     }
 
                     isDragging = false
