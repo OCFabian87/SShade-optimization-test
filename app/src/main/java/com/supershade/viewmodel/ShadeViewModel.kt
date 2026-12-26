@@ -350,19 +350,22 @@ class ShadeViewModel(
             fun toast(text: String) =
                 android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
 
-            if (!governor.canRunPrivileged) {
-                toast("Screen recorder: Shizuku is not authorized")
-                return@launch
-            }
             val pauseMs = 15_000L
             com.supershade.service.SuperShadeAccessibilityService.interceptPausedUntil =
                 android.os.SystemClock.elapsedRealtime() + pauseMs
-            governor.enableExpansion()
+            val privileged = governor.canRunPrivileged
+            if (privileged) governor.enableExpansion()
             kotlinx.coroutines.delay(500L)
-            if (!governor.expandSettings()) toast("Screen recorder: could not open the system control center")
+            var opened = privileged && governor.expandSettings()
+            // Without Shizuku (no debugging needed) the accessibility service can open the panel.
+            if (!opened) {
+                opened = com.supershade.service.SuperShadeAccessibilityService.instance
+                    ?.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS) == true
+            }
+            if (!opened) toast("Screen recorder: could not open the system control center")
             // Block the system panel again afterwards, if that setting is on.
             kotlinx.coroutines.delay(pauseMs)
-            if (settings.isActive.first() && settings.blockSystemShade.first()) {
+            if (governor.canRunPrivileged && settings.isActive.first() && settings.blockSystemShade.first()) {
                 governor.disableExpansion()
             }
         }
