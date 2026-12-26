@@ -42,6 +42,8 @@ import org.koin.android.ext.android.inject
 class SuperShadeAccessibilityService : AccessibilityService() {
 
     companion object {
+        @Volatile var interceptPausedUntil = 0L
+
         @Volatile
         var instance: SuperShadeAccessibilityService? = null
             private set
@@ -253,6 +255,8 @@ class SuperShadeAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (!isSuperShadeActive || event == null) return
+        // Let the system control center stay open (screen recorder tile).
+        if (android.os.SystemClock.elapsedRealtime() < interceptPausedUntil) return
 
         when (event.eventType) {
             // Real system shade expansion updates the window list.
