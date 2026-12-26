@@ -31,7 +31,7 @@ class GestureOverlay(
     private var overlayView: View? = null
 
     // Thin strip: only swipes starting at the very top edge are captured.
-    private val captureHeight = (14 * context.resources.displayMetrics.density).toInt()
+    private val captureHeight = (28 * context.resources.displayMetrics.density).toInt()
 
     private val params = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
