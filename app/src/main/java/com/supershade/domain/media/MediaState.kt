@@ -1,5 +1,6 @@
 package com.supershade.domain.media
 
+import android.app.PendingIntent
 import android.graphics.Bitmap
 
 data class MediaState(
@@ -14,4 +15,6 @@ data class MediaState(
     val isRecording: Boolean = false,
     val customPlayPauseAction: (() -> Unit)? = null,
     val customStopAction: (() -> Unit)? = null,
+    /** The media app's own "open player" intent, if it provides one. */
+    val openIntent: PendingIntent? = null,
 )
