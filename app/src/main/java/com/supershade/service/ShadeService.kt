@@ -83,11 +83,6 @@ class ShadeService : Service() {
             isShadeOpen = { shadeViewModel.state.value.isOpen },
             splitGestureMode = { currentSplitMode },
             onSwipeDown = { expandQs -> shadeViewModel.open(expandQs) },
-            onBrightnessSwipe = { brightness ->
-                scope.launch(Dispatchers.IO) {
-                    brightnessRepo.set(brightness)
-                }
-            },
         )
         gestureOverlay?.attach()
 
