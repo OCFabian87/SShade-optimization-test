@@ -185,6 +185,8 @@ class HeadsUpOverlay(
      * Displays a peek card for [notification].
      */
     fun show(notification: ShadeNotification, autoDismissMs: Long = 4_500L) {
+        // No pop-ups in landscape (games, videos).
+        if (context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) return
         handler.post {
             dismissCurrent()
             val owner = HeadsUpLifecycleOwner()
@@ -290,6 +292,8 @@ class HeadsUpOverlay(
         onSkipPrevious: () -> Unit,
         autoDismissMs: Long = 6_000L,
     ) {
+        // No pop-ups in landscape (games, videos).
+        if (context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) return
         handler.post {
             dismissCurrent()
             val owner = HeadsUpLifecycleOwner()
