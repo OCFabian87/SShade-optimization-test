@@ -181,7 +181,8 @@ class HeadsUpOverlay(
         }
     }
 
-    private var lastShownKey: String? = null
+    private var lastShownPackage: String? = null
+    private var lastShownContent: String? = null
     private var lastShownAt = 0L
 
     /**
@@ -190,11 +191,16 @@ class HeadsUpOverlay(
     fun show(notification: ShadeNotification, autoDismissMs: Long = 4_500L) {
         // No pop-ups in landscape (games, videos).
         if (context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) return
-        // Two services report every new notification, and some apps re-post quickly.
-        // Showing it again would rebuild the window and make the pop-up flicker.
+        // Two services report every new notification, and some apps post several in a row
+        // or re-post the same one. Each rebuild restarts the slide-in and looks like flicker,
+        // so keep one pop-up per app for its lifetime and ignore identical repeats for longer.
         val now = android.os.SystemClock.elapsedRealtime()
-        if (notification.key == lastShownKey && now - lastShownAt < 5_000L) return
-        lastShownKey = notification.key
+        val content = "${notification.packageName}|${notification.title}|${notification.text}"
+        val age = now - lastShownAt
+        if (notification.packageName == lastShownPackage && age < 5_000L) return
+        if (content == lastShownContent && age < 30_000L) return
+        lastShownPackage = notification.packageName
+        lastShownContent = content
         lastShownAt = now
         handler.post {
             dismissCurrent()
