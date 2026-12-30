@@ -66,6 +66,13 @@ class ShadeService : Service() {
     // Lifecycle
     // ---------------------------------------------------------------------------
 
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Re-attach so the capture strip gets the height for the new orientation.
+        gestureOverlay?.detach()
+        gestureOverlay?.attach()
+    }
+
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()

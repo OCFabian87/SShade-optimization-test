@@ -127,7 +127,10 @@ class SuperShadeAccessibilityService : AccessibilityService() {
         windowManager = wm
 
         // Thin strip: only swipes starting at the very top edge are captured.
-        val statusBarHeightPx = (28 * resources.displayMetrics.density).toInt()
+        // Even thinner in landscape, so buttons at the top of games stay tappable.
+        val landscape = resources.configuration.orientation ==
+            android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val statusBarHeightPx = ((if (landscape) 10 else 28) * resources.displayMetrics.density).toInt()
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
