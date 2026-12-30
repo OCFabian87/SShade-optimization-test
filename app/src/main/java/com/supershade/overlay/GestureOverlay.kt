@@ -31,11 +31,16 @@ class GestureOverlay(
     private var overlayView: View? = null
 
     // Thin strip: only swipes starting at the very top edge are captured.
-    private val captureHeight = (28 * context.resources.displayMetrics.density).toInt()
+    // Even thinner in landscape, so buttons at the top of games stay tappable.
+    private fun captureHeight(): Int {
+        val landscape = context.resources.configuration.orientation ==
+            android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        return ((if (landscape) 10 else 28) * context.resources.displayMetrics.density).toInt()
+    }
 
     private val params = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
-        captureHeight,
+        captureHeight(),
         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
@@ -140,6 +145,7 @@ class GestureOverlay(
             }
         }
         overlayView = view
+        params.height = captureHeight()
         try {
             windowManager.addView(view, params)
         } catch (_: Exception) {}
